@@ -1,0 +1,4 @@
+@page
+@model Calory.Areas.Identity.Pages.Account.AccessDeniedModel
+@{ ViewData["Title"] = "アクセスできません"; }
+<div class="auth-shell"><section class="auth-card"><h1>アクセスできません</h1><p>この画面を利用する権限がないか、マスター用の2段階認証でログインしていません。</p><a asp-area="Identity" asp-page="/Account/TwoFactor" class="btn btn-dark w-100">2段階認証を設定する</a></section></div>

@@ -1,0 +1,82 @@
+@model Calory.Pages.IndexModel
+
+@{
+ var bmrBalance = Model.Intake - Model.Burned - (Model.Bmr ?? 0);
+ decimal? dailyLivingBalance = Model.DailyLivingCalories is decimal dailyLiving
+  ? Model.Intake - Model.Burned - dailyLiving
+  : null;
+}
+<div class="summary-grid mb-2"><div><span>摂取</span><strong>@Model.Intake</strong><small>kcal</small></div><div><span>運動</span><strong>@Model.Burned</strong><small>kcal</small></div><div><span>基礎代謝</span><strong>@(Model.Bmr?.ToString("0") ?? "—")</strong><small>kcal</small></div><div><span>日常生活込み</span><strong>@(Model.DailyLivingCalories?.ToString("0") ?? "—")</strong><small>kcal/日</small></div><div><span>基礎代謝での簡易収支</span><strong>@bmrBalance.ToString("0")</strong><small>kcal</small></div><div><span>日常生活での簡易収支</span><strong>@(dailyLivingBalance?.ToString("0") ?? "—")</strong><small>kcal</small></div></div>
+<p class="summary-note mb-4">簡易収支は「摂取 − 記録した運動 − 消費目安」です。日常生活での簡易収支は、プロフィールの生活レベルを設定すると表示されます。</p>
+<section class="pfc-summary mb-4" aria-label="今日のPFC合計">
+ <div class="pfc-heading"><strong>今日のPFC</strong><span>食事の合計</span></div>
+ <div class="pfc-grid">
+  <div class="protein"><span>P <small>たんぱく質</small></span><strong>@Model.TotalProtein.ToString("0.#")<small>g</small></strong></div>
+  <div class="fat"><span>F <small>脂質</small></span><strong>@Model.TotalFat.ToString("0.#")<small>g</small></strong></div>
+  <div class="carbs"><span>C <small>炭水化物</small></span><strong>@Model.TotalCarbohydrates.ToString("0.#")<small>g</small></strong></div>
+ </div>
+</section>
+
+@{
+ var dashboardMessage = Model.DashboardMessage ?? TempData["Message"] as string;
+}
+@if (!string.IsNullOrWhiteSpace(dashboardMessage))
+{
+ <div class="alert alert-success dashboard-message" role="status">@dashboardMessage</div>
+}
+
+<details class="list-card favorites-card mb-4">
+ <summary class="favorites-toggle"><span class="favorites-title"><span class="favorite-mark" aria-hidden="true">★</span><span><strong>お気に入り</strong><small>以前の記録をそのまま今日に追加</small></span></span><span class="favorites-toggle-action"><span class="favorite-count">@(Model.FavoriteMeals.Count + Model.FavoriteExercises.Count)件</span><span class="favorite-toggle-label" aria-hidden="true"></span><span class="favorite-chevron" aria-hidden="true">⌄</span></span></summary>
+ <div class="favorites-body">
+ @if (!Model.FavoriteMeals.Any() && !Model.FavoriteExercises.Any())
+ {
+  <p class="empty mb-0">食事・運動の「保存」を押すと、ここからいつでも再利用できます。</p>
+ }
+ else
+ {
+  <div class="row g-3">
+   @if (Model.FavoriteMeals.Any())
+   {
+    <div class="col-md-6"><div class="favorite-group"><h3>食事</h3>
+    @foreach (var x in Model.FavoriteMeals)
+    {
+     <div class="favorite-row">
+      <a asp-page="/Meals/Edit" asp-route-id="@x.Id" class="favorite-main"><span>@x.DisplayText<small>@x.MealDate.ToString("yyyy/M/d") の記録</small></span><strong>@x.TotalCalories kcal</strong></a>
+      <div class="favorite-actions"><form method="post" asp-page-handler="UseFavoriteMeal" asp-route-id="@x.Id" data-dashboard-ajax><button type="submit" class="btn btn-sm btn-dark">今日使う</button></form><form method="post" asp-page-handler="RemoveFavoriteMeal" asp-route-id="@x.Id" data-dashboard-ajax data-confirm="この食事をお気に入りから解除しますか？"><button type="submit" class="btn btn-sm btn-link text-secondary">解除</button></form></div>
+     </div>
+    }
+    </div></div>
+   }
+   @if (Model.FavoriteExercises.Any())
+   {
+    <div class="col-md-6"><div class="favorite-group"><h3>運動</h3>
+    @foreach (var x in Model.FavoriteExercises)
+    {
+     <div class="favorite-row">
+      <a asp-page="/Exercises/Edit" asp-route-id="@x.Id" class="favorite-main"><span>@x.ExerciseName<small>@x.ExerciseDate.ToString("yyyy/M/d") の記録</small></span><strong>@x.CaloriesBurned kcal</strong></a>
+      <div class="favorite-actions"><form method="post" asp-page-handler="UseFavoriteExercise" asp-route-id="@x.Id" data-dashboard-ajax><button type="submit" class="btn btn-sm btn-dark">今日使う</button></form><form method="post" asp-page-handler="RemoveFavoriteExercise" asp-route-id="@x.Id" data-dashboard-ajax data-confirm="この運動をお気に入りから解除しますか？"><button type="submit" class="btn btn-sm btn-link text-secondary">解除</button></form></div>
+     </div>
+    }
+    </div></div>
+   }
+  </div>
+ }
+ </div>
+</details>
+
+<div class="row g-3">
+ <div class="col-md-6"><section class="list-card"><h2>今日の食事</h2>
+  @if (!Model.Meals.Any()) { <p class="empty">まだ記録がありません</p> }
+  @foreach (var x in Model.Meals)
+  {
+   <div class="record-list-row"><a asp-page="/Meals/Edit" asp-route-id="@x.Id" class="record-list-main"><span>@x.DisplayText</span><strong>@x.TotalCalories kcal</strong></a><div class="record-actions"><form method="post" asp-page-handler="CopyMeal" asp-route-id="@x.Id" data-confirm="この食事を今日の記録にコピーしますか？"><button type="submit" class="btn btn-sm btn-outline-secondary">コピー</button></form>@if(x.IsFavorite){<button type="button" class="btn btn-sm btn-favorite-saved" disabled>★ 保存済み</button>}else{<form method="post" asp-page-handler="FavoriteMeal" asp-route-id="@x.Id" data-dashboard-ajax><button type="submit" class="btn btn-sm btn-outline-favorite">☆ 保存</button></form>}<form method="post" asp-page-handler="DeleteMeal" asp-route-id="@x.Id" data-dashboard-ajax data-confirm="この食事記録を削除しますか？"><button type="submit" class="btn btn-sm btn-outline-danger">削除</button></form></div></div>
+  }
+ </section></div>
+ <div class="col-md-6"><section class="list-card"><h2>今日の運動</h2>
+  @if (!Model.Exercises.Any()) { <p class="empty">まだ記録がありません</p> }
+  @foreach (var x in Model.Exercises)
+  {
+   <div class="record-list-row"><a asp-page="/Exercises/Edit" asp-route-id="@x.Id" class="record-list-main"><span>@x.ExerciseName</span><strong>@x.CaloriesBurned kcal</strong></a><div class="record-actions">@if(x.IsFavorite){<button type="button" class="btn btn-sm btn-favorite-saved" disabled>★ 保存済み</button>}else{<form method="post" asp-page-handler="FavoriteExercise" asp-route-id="@x.Id" data-dashboard-ajax><button type="submit" class="btn btn-sm btn-outline-favorite">☆ 保存</button></form>}<form method="post" asp-page-handler="DeleteExercise" asp-route-id="@x.Id" data-dashboard-ajax data-confirm="この運動記録を削除しますか？"><button type="submit" class="btn btn-sm btn-outline-danger">削除</button></form></div></div>
+  }
+ </section></div>
+</div>

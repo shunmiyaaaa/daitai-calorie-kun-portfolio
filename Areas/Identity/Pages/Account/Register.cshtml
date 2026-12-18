@@ -1,0 +1,27 @@
+@page
+@model Calory.Areas.Identity.Pages.Account.RegisterModel
+@{ ViewData["Title"] = "新規登録"; }
+
+<div class="auth-shell">
+    <section class="auth-card">
+        <span class="eyebrow">アカウント</span>
+        <h1>新規登録</h1>
+        @if (!Model.Availability.CanRegister)
+        {
+            <div class="alert alert-warning">新規ユーザー登録数が上限に達しているため、現在は登録できません。</div>
+        }
+        else
+        {
+            <p>メールアドレスとパスワードを設定してください。登録後に確認メールを送信します。</p>
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                <div class="form-floating mb-3"><input asp-for="Input.Email" class="form-control" autocomplete="email" placeholder="name@example.com" /><label asp-for="Input.Email">メールアドレス</label><span asp-validation-for="Input.Email" class="text-danger"></span></div>
+                <div class="form-floating mb-3"><input asp-for="Input.Password" class="form-control" autocomplete="new-password" placeholder="パスワード" /><label asp-for="Input.Password">パスワード</label><span asp-validation-for="Input.Password" class="text-danger"></span></div>
+                <div class="form-floating mb-3"><input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="パスワード（確認）" /><label asp-for="Input.ConfirmPassword">パスワード（確認）</label><span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span></div>
+                <small class="form-hint d-block mb-3">8文字以上で入力してください。</small>
+                <button type="submit" class="btn btn-dark btn-lg w-100">登録する</button>
+            </form>
+        }
+        <div class="auth-links"><a asp-page="./Login">ログインへ戻る</a></div>
+    </section>
+</div>

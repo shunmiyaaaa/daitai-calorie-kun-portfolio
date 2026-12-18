@@ -1,0 +1,5 @@
+@page
+@model CalendarModel
+@{ViewData["Title"]="カレンダー";var prev=Model.Month.AddMonths(-1);var next=Model.Month.AddMonths(1);var offset=(int)Model.Month.DayOfWeek;}
+<div class="calendar-head"><a asp-route-year="@prev.Year" asp-route-month="@prev.Month">← 前月</a><h1>@Model.Month.Year 年 @Model.Month.Month 月</h1><a asp-route-year="@next.Year" asp-route-month="@next.Month">次月 →</a></div>
+<div class="calendar-week">@foreach(var w in new[]{"日","月","火","水","木","金","土"}){<span>@w</span>}</div><div class="calendar-grid">@for(var i=0;i<offset;i++){<div class="calendar-cell blank"></div>}@foreach(var d in Model.Days){<a class="calendar-cell" asp-page="/Day" asp-route-date="@d.Key.ToString("yyyy-MM-dd")"><strong>@d.Key.Day</strong><span class="intake">摂取 @d.Value.Intake</span><span class="burned">運動 @d.Value.Burned</span></a>}</div>

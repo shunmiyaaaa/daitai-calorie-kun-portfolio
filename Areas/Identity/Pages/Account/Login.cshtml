@@ -1,0 +1,27 @@
+@page
+@model Calory.Areas.Identity.Pages.Account.LoginModel
+@{ ViewData["Title"] = "ログイン"; }
+<div class="auth-shell"><section class="auth-card"><span class="eyebrow">おかえりなさい</span><h1>ログイン</h1><p>記録を続けるにはログインしてください。</p>
+@if (TempData["Message"] is string message) { <div class="alert alert-success">@message</div> }
+<form method="post"><div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+<div class="form-floating mb-3"><input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com"/><label asp-for="Input.Email">メールアドレス</label><span asp-validation-for="Input.Email" class="text-danger"></span></div>
+<div class="form-floating mb-3"><input asp-for="Input.Password" class="form-control" autocomplete="current-password" placeholder="パスワード"/><label asp-for="Input.Password">パスワード</label><span asp-validation-for="Input.Password" class="text-danger"></span></div>
+<label class="form-check mb-4"><input asp-for="Input.RememberMe" class="form-check-input"/><span class="form-check-label">ログイン状態を保持する（30日間）</span></label>
+<button class="btn btn-dark btn-lg w-100" type="submit">ログイン</button>
+@if (Model.ExternalProviders.Count > 0)
+{
+    <div class="mt-4 pt-4 border-top">
+        @foreach (var provider in Model.ExternalProviders)
+        {
+            <button type="submit" asp-page-handler="ExternalLogin" name="provider" value="@provider.Name" formnovalidate class="btn btn-outline-dark btn-lg w-100">Googleでログイン</button>
+        }
+    </div>
+}
+</form>
+<div class="auth-links"><a asp-page="./ForgotPassword">パスワードを忘れた方</a><a asp-page="./ResendConfirmation">確認メールを再送する</a></div>
+<div class="mt-4 pt-4 border-top text-center">
+    <p class="mb-2">初めてご利用になる方</p>
+    <a asp-page="./Register" class="btn btn-outline-dark btn-lg w-100">新規登録</a>
+</div>
+</section></div>

@@ -1,0 +1,28 @@
+@page
+@model ProfileModel
+@{ ViewData["Title"] = "プロフィール"; }
+<div class="page-head"><span class="eyebrow">あなたの情報</span><h1>プロフィール</h1><p>運動の概算、基礎代謝、日常生活を含む1日の消費カロリー目安に使います。</p></div>
+@if(TempData["Message"] is string m){<div class="alert alert-success">@m</div>}
+<section class="form-card"><form method="post"><div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label asp-for="Profile.BirthDate">生年月日</label><input asp-for="Profile.BirthDate" class="form-control" type="date" /></div>
+<div class="mb-3"><label asp-for="Profile.Sex">性別</label><select asp-for="Profile.Sex" asp-items="Html.GetEnumSelectList<Calory.Models.Sex>()" class="form-select"></select></div>
+<div class="row"><div class="col-6 mb-3"><label asp-for="Profile.HeightCm">身長 (cm)</label><input asp-for="Profile.HeightCm" class="form-control" /></div><div class="col-6 mb-3"><label asp-for="Profile.WeightKg">体重 (kg)</label><input asp-for="Profile.WeightKg" class="form-control" /></div></div>
+<fieldset class="activity-level-fieldset mb-4">
+ <legend>生活レベル</legend>
+ <p class="text-muted small">普段の生活に最も近いものを選んでください。日常生活込みの消費カロリーは、成人の身体活動レベル代表値を使い「基礎代謝 × 生活レベルの係数」で計算します。</p>
+ <div class="activity-level-options">
+  <div class="activity-level-option"><input asp-for="Profile.ActivityLevel" type="radio" value="LevelI" id="activity-level-i" class="visually-hidden" /><label for="activity-level-i"><span><strong>レベル Ⅰ</strong><small>係数 1.50</small></span><p>生活の大部分が座位で、静的な活動が中心の場合</p></label></div>
+  <div class="activity-level-option"><input asp-for="Profile.ActivityLevel" type="radio" value="LevelII" id="activity-level-ii" class="visually-hidden" /><label for="activity-level-ii"><span><strong>レベル Ⅱ</strong><small>係数 1.75</small></span><p>座位中心の仕事だが、職場内での移動や立位での作業・接客等、あるいは通勤・買物・家事、軽いスポーツ等のいずれかを含む場合</p></label></div>
+  <div class="activity-level-option"><input asp-for="Profile.ActivityLevel" type="radio" value="LevelIII" id="activity-level-iii" class="visually-hidden" /><label for="activity-level-iii"><span><strong>レベル Ⅲ</strong><small>係数 2.00</small></span><p>移動や立位の多い仕事への従事者。あるいは、スポーツなど余暇における活発な運動習慣をもっている場合</p></label></div>
+ </div>
+ <span asp-validation-for="Profile.ActivityLevel" class="text-danger"></span>
+</fieldset>
+@if(Model.Bmr is not null)
+{
+ <div class="energy-estimates mb-3">
+  <div><span>基礎代謝の目安</span><strong>@Model.Bmr.Value.ToString("0") kcal/日</strong></div>
+  @if(Model.DailyLivingCalories is not null){<div><span>日常生活込みの消費目安</span><strong>@Model.DailyLivingCalories.Value.ToString("0") kcal/日</strong></div>}
+ </div>
+}
+<p class="form-text mb-3">身体活動レベルによる概算です。個別に記録した運動はこの値へ加算していません。</p>
+<button class="btn btn-dark btn-lg w-100">保存する</button></form></section>

@@ -1,0 +1,33 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Calory", "Calory.csproj", "{84684D3E-36EE-49A9-8B54-09FEFDC60EF6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{187C374D-E037-431E-8E2F-401578214576}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Calory.Tests", "tests\Calory.Tests\Calory.Tests.csproj", "{40D8C4DB-F563-44E4-BE3E-E66232BAE9B1}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{84684D3E-36EE-49A9-8B54-09FEFDC60EF6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{84684D3E-36EE-49A9-8B54-09FEFDC60EF6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{84684D3E-36EE-49A9-8B54-09FEFDC60EF6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{84684D3E-36EE-49A9-8B54-09FEFDC60EF6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{40D8C4DB-F563-44E4-BE3E-E66232BAE9B1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{40D8C4DB-F563-44E4-BE3E-E66232BAE9B1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{40D8C4DB-F563-44E4-BE3E-E66232BAE9B1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{40D8C4DB-F563-44E4-BE3E-E66232BAE9B1}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{40D8C4DB-F563-44E4-BE3E-E66232BAE9B1} = {187C374D-E037-431E-8E2F-401578214576}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,95 @@
+@page
+@model Calory.Pages.Admin.Users.IndexModel
+@{ ViewData["Title"] = "ユーザー管理"; }
+
+<div class="page-head mb-4">
+    <span class="eyebrow">マスター専用</span>
+    <h1>ユーザー管理</h1>
+    <p>アカウントの検索、利用停止、権限変更、削除を行います。</p>
+</div>
+
+@if (TempData["Message"] is string message) { <div class="alert alert-success">@message</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+
+<div class="summary-grid mb-4">
+    <div><span>ユーザー</span><strong>@Model.TotalUsers</strong><small>人</small></div>
+    <div><span>利用停止</span><strong>@Model.SuspendedUsers</strong><small>人</small></div>
+    <div><span>マスター</span><strong>@Model.MasterUsers</strong><small>人</small></div>
+    <div><span>本日のAI利用</span><strong>@Model.TodayAiRequests</strong><small>回</small></div>
+</div>
+
+<section class="form-card mb-4">
+    <h2 class="h5 fw-bold">新規登録の上限</h2>
+    <p class="text-muted">現在 @Model.TotalUsers 人・残り @Model.RemainingRegistrationSlots 人登録できます。削除したユーザーは現在数に含まれません。</p>
+    <form method="post" asp-page-handler="UpdateRegistrationLimit" class="row g-2 align-items-end">
+        <div class="col"><label asp-for="RegistrationLimit" class="form-label">登録できるユーザー総数</label><input asp-for="RegistrationLimit" type="number" min="1" max="10000" class="form-control" /></div>
+        <div class="col-auto"><button class="btn btn-dark">上限を変更</button></div>
+    </form>
+</section>
+
+<section class="form-card mb-4">
+    <h2 class="h5 fw-bold">ユーザーごとのAI日次上限</h2>
+    <p class="text-muted">各ユーザーが利用できる回数です。1～20回で設定でき、Asia/Tokyoの午前5時に切り替わります。</p>
+    <form method="post" asp-page-handler="UpdateDailyAiUserLimit" class="row g-2 align-items-end">
+        <div class="col"><label asp-for="DailyAiUserLimit" class="form-label">1人あたりの上限</label><input asp-for="DailyAiUserLimit" type="number" min="1" max="20" class="form-control" /></div>
+        <div class="col-auto"><button class="btn btn-dark">上限を変更</button></div>
+    </form>
+</section>
+
+<section class="form-card mb-4">
+    <h2 class="h5 fw-bold">AI全体日次上限</h2>
+    <p class="text-muted">全ユーザー合計の上限です。Asia/Tokyoの午前5時に切り替わります。</p>
+    <form method="post" asp-page-handler="UpdateDailyAiGlobalLimit" class="row g-2 align-items-end">
+        <div class="col"><label asp-for="DailyAiGlobalLimit" class="form-label">1日あたりの全体上限</label><input asp-for="DailyAiGlobalLimit" type="number" min="1" max="10000" class="form-control" /></div>
+        <div class="col-auto"><button class="btn btn-dark">上限を変更</button></div>
+    </form>
+</section>
+
+<section class="form-card mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-12 col-sm"><label asp-for="Search" class="form-label">メールアドレスで検索</label><input asp-for="Search" class="form-control" /></div>
+        <div class="col-6 col-sm-auto"><button class="btn btn-dark w-100">検索</button></div>
+        <div class="col-6 col-sm-auto"><a asp-page="./Index" class="btn btn-outline-secondary w-100">解除</a></div>
+    </form>
+    <a asp-page="./Create" class="btn btn-success w-100 mt-3">ユーザーを作成</a>
+</section>
+
+<section class="list-card">
+    @if (Model.Users.Count == 0)
+    {
+        <p class="empty mb-0">該当するユーザーはいません。</p>
+    }
+    @foreach (var user in Model.Users)
+    {
+        <article class="admin-user-row">
+            <div>
+                <strong>@user.Email</strong>
+                <div class="d-flex flex-wrap gap-1 mt-1">
+                    @if (user.IsCurrentUser) { <span class="badge text-bg-dark">自分</span> }
+                    @if (user.IsMaster) { <span class="badge text-bg-warning">マスター</span> }
+                    @if (user.IsSuspended) { <span class="badge text-bg-danger">利用停止中</span> }
+                    else { <span class="badge text-bg-success">利用可能</span> }
+                </div>
+                <small class="text-muted d-block mt-2">本日のAI利用 @user.TodayAiRequests / @Model.DailyAiUserLimit 回・ログイン失敗 @user.AccessFailedCount 回</small>
+            </div>
+            <div class="admin-user-actions">
+                <form method="post" asp-page-handler="UpdateUserAiUsage" asp-route-id="@user.Id" asp-route-search="@Model.Search" class="admin-ai-usage-form">
+                    <label for="ai-usage-@user.Id" class="visually-hidden">@user.Email の本日のAI利用回数</label>
+                    <div class="input-group input-group-sm">
+                        <input id="ai-usage-@user.Id" name="requestCount" type="number" min="0" max="@Model.DailyAiUserLimit" value="@user.TodayAiRequests" class="form-control" aria-label="本日のAI利用回数" />
+                        <button class="btn btn-outline-dark">回数変更</button>
+                    </div>
+                </form>
+                <form method="post" asp-page-handler="ToggleSuspension" asp-route-id="@user.Id" asp-route-search="@Model.Search">
+                    <button class="btn btn-sm @(user.IsSuspended ? "btn-outline-success" : "btn-outline-warning")" disabled="@(user.IsCurrentUser ? "disabled" : null)">@(user.IsSuspended ? "利用再開" : "利用停止")</button>
+                </form>
+                <form method="post" asp-page-handler="ToggleMaster" asp-route-id="@user.Id" asp-route-search="@Model.Search" data-confirm="マスター権限を変更しますか？">
+                    <button class="btn btn-sm btn-outline-secondary" disabled="@(user.IsCurrentUser ? "disabled" : null)">@(user.IsMaster ? "権限解除" : "マスターにする")</button>
+                </form>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@user.Id" asp-route-search="@Model.Search" data-confirm="このユーザーと食事・運動などの関連データを完全に削除します。よろしいですか？">
+                    <button class="btn btn-sm btn-outline-danger" disabled="@(user.IsCurrentUser ? "disabled" : null)">削除</button>
+                </form>
+            </div>
+        </article>
+    }
+</section>

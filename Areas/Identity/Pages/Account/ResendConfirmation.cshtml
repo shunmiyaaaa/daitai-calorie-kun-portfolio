@@ -1,0 +1,6 @@
+@page
+@model Calory.Areas.Identity.Pages.Account.ResendConfirmationModel
+@{ ViewData["Title"] = "確認メールの再送"; }
+<div class="auth-shell"><section class="auth-card"><h1>確認メールの再送</h1>
+@if(Model.Sent){<div class="alert alert-success">対象の未確認アカウントがある場合、確認メールを送信しました。</div>}
+<form method="post"><div asp-validation-summary="ModelOnly" class="alert alert-danger"></div><div class="form-floating mb-3"><input asp-for="Email" class="form-control" autocomplete="email" placeholder="name@example.com"/><label asp-for="Email">メールアドレス</label></div><button class="btn btn-dark w-100">再送する</button></form></section></div>

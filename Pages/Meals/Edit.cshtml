@@ -1,0 +1,53 @@
+@page "{id:int}"
+@model Calory.Pages.Meals.EditModel
+@{ ViewData["Title"] = "食事を編集"; }
+
+<div class="page-head">
+    <span class="eyebrow">食品ごとに調整</span>
+    <h1>食事を編集</h1>
+    <p>@Model.OriginalText</p>
+</div>
+
+@if (TempData["Message"] is string message) { <div class="alert alert-success">@message</div> }
+
+<section class="form-card meal-edit-card">
+    <form method="post" id="mealEditForm">
+        <input type="hidden" asp-for="Input.Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6"><label asp-for="Input.MealDate" class="form-label">日付</label><input asp-for="Input.MealDate" type="date" class="form-control" /></div>
+            <div class="col-sm-6"><label asp-for="Input.MealType" class="form-label">区分</label><select asp-for="Input.MealType" asp-items="Html.GetEnumSelectList<Calory.Models.MealType>()" class="form-select"></select></div>
+        </div>
+
+        <h2 class="meal-items-title">食品明細</h2>
+        <p class="text-muted small">カロリーを変更するとPFCを同比率で調整し、PFCを変更するとP=4・F=9・C=4 kcal/gでカロリーへ反映します。</p>
+        <div class="meal-items">
+        @for (var i = 0; i < Model.Input.Items.Count; i++)
+        {
+            <article class="meal-item-editor" data-meal-item-editor>
+                <input type="hidden" asp-for="Input.Items[i].Id" />
+                <div class="meal-item-heading"><strong>食品 @(i + 1)</strong><button type="submit" form="deleteItem-@Model.Input.Items[i].Id" class="btn btn-sm btn-outline-danger">個別削除</button></div>
+                <div class="row g-2">
+                    <div class="col-12 col-sm-7"><label asp-for="Input.Items[i].FoodName" class="form-label">食品名</label><input asp-for="Input.Items[i].FoodName" class="form-control" /><span asp-validation-for="Input.Items[i].FoodName" class="text-danger"></span></div>
+                    <div class="col-12 col-sm-5"><label asp-for="Input.Items[i].Amount" class="form-label">量</label><input asp-for="Input.Items[i].Amount" class="form-control" /><span asp-validation-for="Input.Items[i].Amount" class="text-danger"></span></div>
+                    <div class="col-6 col-sm-3"><label asp-for="Input.Items[i].Calories" class="form-label">カロリー</label><div class="input-group"><input asp-for="Input.Items[i].Calories" class="form-control js-meal-calories" inputmode="numeric" /><span class="input-group-text">kcal</span></div><span asp-validation-for="Input.Items[i].Calories" class="text-danger"></span></div>
+                    <div class="col-6 col-sm-3"><label asp-for="Input.Items[i].Protein" class="form-label">P</label><div class="input-group"><input asp-for="Input.Items[i].Protein" class="form-control js-meal-macro" inputmode="decimal" /><span class="input-group-text">g</span></div><span asp-validation-for="Input.Items[i].Protein" class="text-danger"></span></div>
+                    <div class="col-6 col-sm-3"><label asp-for="Input.Items[i].Fat" class="form-label">F</label><div class="input-group"><input asp-for="Input.Items[i].Fat" class="form-control js-meal-macro" inputmode="decimal" /><span class="input-group-text">g</span></div><span asp-validation-for="Input.Items[i].Fat" class="text-danger"></span></div>
+                    <div class="col-6 col-sm-3"><label asp-for="Input.Items[i].Carbohydrates" class="form-label">C</label><div class="input-group"><input asp-for="Input.Items[i].Carbohydrates" class="form-control js-meal-macro" inputmode="decimal" /><span class="input-group-text">g</span></div><span asp-validation-for="Input.Items[i].Carbohydrates" class="text-danger"></span></div>
+                </div>
+            </article>
+        }
+        </div>
+        <button class="btn btn-dark btn-lg w-100 mt-4" type="submit">食品ごとの変更を保存</button>
+    </form>
+
+    @foreach (var item in Model.Input.Items)
+    {
+        <form method="post" asp-page-handler="DeleteItem" asp-route-id="@Model.Input.Id" asp-route-itemId="@item.Id" id="deleteItem-@item.Id" data-confirm="この食品を削除しますか？"></form>
+    }
+    <form method="post" asp-page-handler="Delete" asp-route-id="@Model.Input.Id" class="mt-2" data-confirm="食事記録をすべて削除しますか？"><button class="btn btn-link text-danger w-100">食事記録をすべて削除</button></form>
+</section>
+
+@section Scripts {
+    <script src="~/js/meal-edit.js" asp-append-version="true"></script>
+}

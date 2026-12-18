@@ -1,0 +1,5 @@
+@page
+@model Calory.Pages.Admin.Audit.IndexModel
+@{ ViewData["Title"] = "管理操作履歴"; }
+<div class="page-head"><span class="eyebrow">マスター専用</span><h1>管理操作履歴</h1><p>直近200件を表示します。</p></div>
+<section class="list-card"><div class="table-responsive"><table class="table"><thead><tr><th>日時 (UTC)</th><th>操作</th><th>実行者ID</th><th>対象ID</th><th>詳細</th></tr></thead><tbody>@foreach(var x in Model.Logs){<tr><td>@x.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm:ss")</td><td>@x.Action</td><td class="text-break">@x.ActorUserId</td><td class="text-break">@x.TargetUserId</td><td>@x.Details</td></tr>}</tbody></table></div></section>

@@ -1,0 +1,26 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+app.db
+appsettings.Local.json
+.env
+.env.*
+!.env.example
+secrets.json
+publish/
+
+# Terraform local data and generated plans. Terraform state can contain secrets.
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+infra/terraform/**/inventory/

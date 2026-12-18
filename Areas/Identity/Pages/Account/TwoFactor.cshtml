@@ -1,0 +1,25 @@
+@page
+@model Calory.Areas.Identity.Pages.Account.TwoFactorModel
+@{ ViewData["Title"] = "2段階認証設定"; }
+<div class="auth-shell"><section class="auth-card"><h1>2段階認証設定</h1>
+@if (Model.RecoveryCodes.Length > 0) { <div class="alert alert-warning"><strong>復旧コードを安全な場所に保存してください（再表示されません）。</strong><ul>@foreach(var c in Model.RecoveryCodes){<li><code>@c</code></li>}</ul></div> }
+@if (Model.IsEnabled) { <div class="alert alert-success">2段階認証は有効です。設定直後は一度ログアウトし、認証コードを使って再ログインしてください。</div> }
+else
+{
+    <p>Microsoft Authenticatorを開き、「＋」→「その他のアカウント」を選んでQRコードを読み取ってください。</p>
+    <div class="text-center mb-4">
+        <img src="@Model.QrCodeDataUri" alt="Microsoft Authenticator設定用QRコード" class="img-fluid bg-white border rounded p-2" width="280" height="280" />
+    </div>
+    <details class="mb-4">
+        <summary>QRコードを読み取れない場合</summary>
+        <p class="mt-3 mb-2">認証アプリへ次のセットアップキーを手動入力してください。</p>
+        <p class="text-break"><code>@Model.SharedKey</code></p>
+    </details>
+    <form method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <label asp-for="Code" class="form-label">認証アプリに表示された6桁のコード</label>
+        <input asp-for="Code" class="form-control mb-3" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" />
+        <button class="btn btn-dark w-100">2段階認証を有効にする</button>
+    </form>
+}
+</section></div>

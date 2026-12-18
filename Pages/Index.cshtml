@@ -1,0 +1,50 @@
+@page
+@model IndexModel
+@{ ViewData["Title"] = "今日"; }
+<div class="hero text-center mb-4"><span class="eyebrow">今日の記録</span><h1>今日を、ざっくり記録。</h1><p>食事も運動も、思いついた言葉のままで。</p></div>
+<section class="entry-card mb-4">
+ <form method="post" asp-page-handler="Analyze" id="analyzeForm" enctype="multipart/form-data">
+  <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+  <textarea asp-for="InputText" id="analysisInput" class="form-control big-input" rows="4" maxlength="100" placeholder="例：ご飯180gと納豆、卵2個。そのあと1時間歩いた"></textarea>
+  <span asp-validation-for="InputText" class="text-danger"></span>
+  <div class="d-flex justify-content-between mt-1"><small class="text-muted">1回100文字まで</small><small id="characterCount" class="text-muted" aria-live="polite">0 / 100</small></div>
+  <div class="input-divider"><span>または</span></div>
+  <div class="photo-upload">
+   <label asp-for="MealImage" class="photo-upload-label">
+    <span class="photo-upload-icon" aria-hidden="true">📷</span>
+    <span><strong>料理の写真を選択</strong><small>撮影した写真も使えます</small></span>
+   </label>
+   <input asp-for="MealImage" id="MealImage" class="visually-hidden" type="file" accept="image/*" />
+   <span asp-validation-for="MealImage" class="text-danger d-block mt-2"></span>
+   <div id="imagePreviewPanel" class="image-preview-panel" hidden>
+    <img id="imagePreview" alt="選択した料理写真のプレビュー" />
+    <div><span id="imageStatus" class="d-block"></span><button id="removeImage" class="btn btn-sm btn-outline-secondary mt-2" type="button">写真を取り消す</button></div>
+   </div>
+  </div>
+  <small class="d-block text-muted mt-2">写真は選択後に自動で縮小します（元画像20MBまで）。写真だけでも計算できます。</small>
+  <button id="analyzeButton" type="submit" class="btn btn-dark btn-lg w-100 mt-3" data-ai-available="@(Model.RemainingAiUses > 0 ? "true" : "false")" disabled="@(Model.RemainingAiUses <= 0 ? "disabled" : null)">大体計算する</button>
+ </form>
+ <small class="d-block text-muted mt-3">本日のAI利用：残り @Model.RemainingAiUses 回（午前5時にリセット）</small>
+ <small class="d-block text-muted">AIによる概算値です。写真では量・材料・調理油を正確に判別できない場合があります。</small>
+</section>
+<div id="analysisOverlay" class="analysis-overlay" aria-live="polite" aria-modal="true" role="dialog" aria-labelledby="analysisTitle" hidden>
+ <div class="analysis-loading-card">
+  <div class="spinner-border text-light" role="status"><span class="visually-hidden">処理中</span></div>
+  <h2 id="analysisTitle">AIが解析中です...</h2>
+  <p id="analysisMessage">食事・運動を大体計算しています</p>
+ </div>
+</div>
+@if (Model.Estimate is not null) {
+ <section class="result-card mb-4"><h2>この内容で記録しますか？</h2>
+ @if (Model.Estimate.Foods.Count > 0) { <h3>食事</h3>@foreach(var x in Model.Estimate.Foods){<div class="result-row"><span><strong>@x.Name</strong> @x.Amount</span><span>約 @x.Calories kcal</span></div>}<div class="totals">合計 約 @Model.Estimate.TotalCalories kcal　P @Model.Estimate.TotalProtein g / F @Model.Estimate.TotalFat g / C @Model.Estimate.TotalCarbohydrates g</div> }
+ @if (Model.Estimate.Exercises.Count > 0) { <h3 class="mt-3">運動</h3>@foreach(var x in Model.Estimate.Exercises){<div class="result-row"><span><strong>@x.Name</strong> @(x.DurationMinutes is null ? "" : $"{x.DurationMinutes}分")</span><span>約 @x.CaloriesBurned kcal</span></div>} }
+ <div class="d-flex gap-2 mt-3"><form method="post" asp-page-handler="Save" class="flex-grow-1"><button class="btn btn-success btn-lg w-100">この内容で記録</button></form><a asp-page="/Index" class="btn btn-outline-secondary btn-lg">やり直す</a></div>
+ </section>
+}
+<div id="dashboardRequestError" class="alert alert-danger" role="alert" hidden></div>
+<div id="todayDashboard"><partial name="_TodayDashboard" model="Model" /></div>
+
+@section Scripts {
+<script src="~/js/index.js" asp-append-version="true"></script>
+<script src="~/js/favorite-dashboard.js" asp-append-version="true"></script>
+}

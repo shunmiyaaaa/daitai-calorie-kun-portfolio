@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f0e7" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="大体カロリー" />
+    <title>@ViewData["Title"] - 大体カロリー計算くん</title>
+    <link rel="manifest" href="~/manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="~/icons/apple-touch-icon-v1.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="~/icons/app-icon-32-v1.png" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mobile.css" asp-append-version="true" />
+</head>
+<body>
+<header><nav class="navbar navbar-expand-md"><div class="container">
+    <a class="navbar-brand" asp-area="" asp-page="/Index"><span>大体</span>カロリー計算くん</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="メニューを開く"><span class="menu-icon">☰</span></button>
+    <div id="mainNav" class="collapse navbar-collapse"><ul class="navbar-nav ms-auto align-items-md-center">
+        <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Index">今日</a></li>
+        <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Calendar">カレンダー</a></li>
+        <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Profile">プロフィール</a></li>
+        <li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/TwoFactor">2段階認証</a></li>
+        @if (User.IsInRole(Calory.Services.MasterRole.Name))
+        {
+            <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Admin/Users/Index">ユーザー管理</a></li>
+            <li class="nav-item"><a class="nav-link" asp-area="" asp-page="/Admin/Audit/Index">操作履歴</a></li>
+        }
+    </ul><partial name="_LoginPartial" /></div>
+</div></nav></header>
+<main class="container main-wrap">@RenderBody()</main>
+<footer class="container d-flex flex-column flex-sm-row justify-content-between gap-2">
+    <div>AIによる概算値です。医療・栄養指導を目的としたものではありません。 <a asp-area="" asp-page="/Privacy">プライバシーポリシー</a></div>
+</footer>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script><script src="~/js/site.js" asp-append-version="true"></script><partial name="_ValidationScriptsPartial" />@await RenderSectionAsync("Scripts", required: false)
+</body></html>

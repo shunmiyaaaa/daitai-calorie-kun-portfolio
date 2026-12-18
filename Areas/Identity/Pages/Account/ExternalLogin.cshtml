@@ -1,0 +1,28 @@
+@page
+@model Calory.Areas.Identity.Pages.Account.ExternalLoginModel
+@{ ViewData["Title"] = "Googleアカウントの連携"; }
+
+<div class="auth-shell">
+    <section class="auth-card">
+        <span class="eyebrow">GOOGLEログイン</span>
+        <h1>アカウントの連携</h1>
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        @if (Model.RequiresPassword)
+        {
+            <p><strong>@Model.Email</strong> は既に登録されています。本人確認のため、現在のパスワードを入力してください。</p>
+            <form method="post" asp-page-handler="Link">
+                <input type="hidden" asp-for="ReturnUrl" />
+                <input type="hidden" asp-for="RememberMe" />
+                <div class="form-floating mb-3">
+                    <input asp-for="Password" class="form-control" autocomplete="current-password" placeholder="パスワード" />
+                    <label asp-for="Password">現在のパスワード</label>
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+                <button type="submit" class="btn btn-dark btn-lg w-100">Googleアカウントを連携</button>
+            </form>
+        }
+
+        <div class="auth-links"><a asp-page="./Login">ログインへ戻る</a></div>
+    </section>
+</div>

@@ -1,0 +1,20 @@
+@page
+@model DayModel
+@{ViewData["Title"]=$"{Model.Date:yyyy年M月d日}";var intake=Model.Meals.Sum(x=>x.TotalCalories);var burned=Model.Exercises.Sum(x=>x.CaloriesBurned);var bmrBalance=intake-burned-(Model.Bmr??0);decimal? dailyLivingBalance=Model.DailyLivingCalories is decimal dailyLiving?intake-burned-dailyLiving:null;}
+<div class="page-head"><span class="eyebrow">1日の記録</span><h1>@Model.Date.ToString("yyyy年M月d日")</h1></div>
+@if (TempData["Message"] is string message) { <div class="alert alert-success">@message</div> }
+<section class="detail-card"><h2>食事</h2>
+ @foreach (var x in Model.Meals)
+ {
+  <div class="record-list-row"><a asp-page="/Meals/Edit" asp-route-id="@x.Id" class="record-list-main"><span>@x.DisplayText</span><strong>@x.TotalCalories kcal</strong></a><div class="record-actions">@if(x.IsFavorite){<button type="button" class="btn btn-sm btn-favorite-saved" disabled>★ 保存済み</button>}else{<form method="post" asp-page-handler="FavoriteMeal" asp-route-id="@x.Id"><button type="submit" class="btn btn-sm btn-outline-favorite">☆ 保存</button></form>}</div></div>
+ }
+ <hr/><strong>摂取合計 @intake kcal</strong><p>P @Model.Meals.Sum(x=>x.TotalProtein)g / F @Model.Meals.Sum(x=>x.TotalFat)g / C @Model.Meals.Sum(x=>x.TotalCarbohydrates)g</p>
+</section>
+<section class="detail-card"><h2>運動</h2>
+ @foreach (var x in Model.Exercises)
+ {
+  <div class="record-list-row"><a asp-page="/Exercises/Edit" asp-route-id="@x.Id" class="record-list-main"><span>@x.ExerciseName</span><strong>@x.CaloriesBurned kcal</strong></a><div class="record-actions">@if(x.IsFavorite){<button type="button" class="btn btn-sm btn-favorite-saved" disabled>★ 保存済み</button>}else{<form method="post" asp-page-handler="FavoriteExercise" asp-route-id="@x.Id"><button type="submit" class="btn btn-sm btn-outline-favorite">☆ 保存</button></form>}</div></div>
+ }
+ <hr/><strong>運動消費 @burned kcal</strong>
+</section>
+<section class="balance-card"><span>基礎代謝の目安 @(Model.Bmr?.ToString("0")??"—") kcal</span><span>日常生活込みの消費目安 @(Model.DailyLivingCalories?.ToString("0")??"—") kcal/日</span><strong>基礎代謝での簡易収支 @bmrBalance.ToString("0") kcal</strong><strong>日常生活での簡易収支 @(dailyLivingBalance?.ToString("0")??"—") kcal</strong><small>簡易収支は「摂取 − 記録した運動 − 消費目安」です。日常生活での簡易収支は、プロフィールの生活レベルを設定すると表示されます。</small></section>
